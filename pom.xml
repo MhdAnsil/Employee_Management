@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  WorkSphere - Secure Employee Management & Leave Approval System
+  ============================================================================
+  Build file (Maven). This declares WHAT libraries the project uses and HOW it
+  is packaged/run. Spring Boot's parent POM manages compatible versions for us,
+  so most dependencies below do not need an explicit <version>.
+
+  Interview talking points:
+   - spring-boot-starter-* = curated "starter" bundles (web, security, jpa...).
+   - We pin Java 17 (an LTS release and the minimum for Spring Boot 3).
+   - Oracle JDBC driver (ojdbc11) + Flyway's Oracle module enable real PL/SQL.
+  ============================================================================
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Inherit sensible defaults + dependency version management from Spring Boot. -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.telious</groupId>
+    <artifactId>worksphere</artifactId>
+    <version>1.0.0</version>
+    <name>WorkSphere</name>
+    <description>Secure Employee Management &amp; Leave Approval System</description>
+
+    <properties>
+        <java.version>17</java.version>
+        <!-- jjwt is not managed by the Spring Boot BOM, so we pin it here. -->
+        <jjwt.version>0.12.6</jjwt.version>
+        <!--
+          H2 is normally a TEST-only dependency. The optional "demo" Maven profile
+          (below) flips this to "runtime" so the whole UI can boot on in-memory H2
+          without Oracle installed. Declaring the scope via a property keeps a single
+          H2 dependency (no duplicate declaration). Production/default builds are
+          unaffected: H2 stays test-scoped and never ships in the Oracle runtime.
+        -->
+        <h2.scope>test</h2.scope>
+    </properties>
+
+    <dependencies>
+        <!-- Web MVC + embedded Tomcat (serves both Thymeleaf pages and the REST API). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Server-side HTML templating for the dashboard UI. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+        <!-- Spring Data JPA + Hibernate (ORM over Oracle). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- Authentication, authorization, CSRF, security headers. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- Bean Validation (JSR-380): @Valid, @NotBlank, @Email, @Pattern ... -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- Lets Thymeleaf read the logged-in user / roles with sec:* attributes. -->
+        <dependency>
+            <groupId>org.thymeleaf.extras</groupId>
+            <artifactId>thymeleaf-extras-springsecurity6</artifactId>
+        </dependency>
+
+        <!-- Oracle JDBC driver (version managed by the Spring Boot BOM). -->
+        <dependency>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc11</artifactId>
+        </dependency>
+
+        <!-- Flyway: versioned DB migrations. v10+ needs the Oracle module explicitly. -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-oracle</artifactId>
+        </dependency>
+
+        <!-- JWT for the stateless REST API (/api/**). -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ===================== Testing ===================== -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- @WithMockUser and other security test helpers. -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- In-memory DB so repository/web tests run without Oracle installed.
+             Scope is a property (see <h2.scope>): "test" by default, "runtime"
+             under the "demo" profile so `mvn -Pdemo spring-boot:run` can boot. -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>${h2.scope}</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Packages the app as a runnable jar and enables `mvn spring-boot:run`. -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+
+            <!--
+              OWASP Dependency-Check: scans dependencies for known CVEs.
+              NOT bound to a build phase on purpose, so `mvn test` stays fast.
+              Run on demand:  mvn org.owasp:dependency-check-maven:check
+              NOTE: recent versions need a free NVD API key (see docs/SECURITY.md).
+            -->
+            <plugin>
+                <groupId>org.owasp</groupId>
+                <artifactId>dependency-check-maven</artifactId>
+                <version>10.0.4</version>
+                <configuration>
+                    <failBuildOnCVSS>7</failBuildOnCVSS>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!--
+          "demo" profile: lets the full web UI run on in-memory H2 with NO Oracle.
+          Activate it for a build/run:   mvn -Pdemo spring-boot:run -Dspring-boot.run.profiles=demo
+            - -Pdemo                         puts H2 on the runtime classpath (h2.scope=runtime)
+            - -Dspring-boot.run.profiles=demo activates application-demo.yml (H2 datasource,
+                                              Flyway off, Java leave-approval fallback)
+          The default build is untouched and still targets Oracle.
+        -->
+        <profile>
+            <id>demo</id>
+            <properties>
+                <h2.scope>runtime</h2.scope>
+            </properties>
+        </profile>
+    </profiles>
+</project>

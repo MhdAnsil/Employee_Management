@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+  Shared Thymeleaf fragments: the <head> and the dark sidebar. Every page pulls
+  these in with th:replace, so the shell stays consistent and in one place.
+  No external CDNs are referenced, which keeps our strict Content-Security-Policy
+  (script-src 'self') satisfied.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle} + ' · WorkSphere'">WorkSphere</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" th:href="@{/favicon.ico}" type="image/x-icon"/>
+</head>
+<body>
+
+<!-- ============================ SIDEBAR ============================ -->
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <div class="brand">
+        <span class="brand-logo">W</span>
+        <span class="brand-name">WorkSphere</span>
+    </div>
+
+    <div class="profile" sec:authorize="isAuthenticated()">
+        <div class="avatar" th:text="${#authentication.name != null ? #strings.toUpperCase(#strings.substring(#authentication.name,0,1)) : '?'}">A</div>
+        <div class="profile-meta">
+            <div class="profile-name" th:text="${#authentication.name}">user</div>
+            <div class="profile-role"
+                 th:text="${#authorization.expression('hasRole(''ADMIN'')') ? 'Administrator'
+                           : (#authorization.expression('hasRole(''MANAGER'')') ? 'Manager' : 'Employee')}">Role</div>
+        </div>
+    </div>
+
+    <div class="nav-group-label">HR MANAGEMENT</div>
+    <nav class="nav">
+        <a th:href="@{/dashboard}" class="nav-item" th:classappend="${active == 'dashboard'} ? ' is-active'">
+            <span class="dot"></span> Dashboard
+        </a>
+        <a th:href="@{/employees}" class="nav-item" th:classappend="${active == 'employees'} ? ' is-active'">
+            <span class="dot"></span> Employees
+        </a>
+        <a th:href="@{/attendance}" class="nav-item" th:classappend="${active == 'attendance'} ? ' is-active'">
+            <span class="dot"></span> Attendance
+        </a>
+        <a th:href="@{/leave}" class="nav-item" th:classappend="${active == 'leave'} ? ' is-active'">
+            <span class="dot"></span> Leave
+        </a>
+        <a th:href="@{/leave/approvals}" class="nav-item"
+           sec:authorize="hasAnyRole('ADMIN','MANAGER')"
+           th:classappend="${active == 'approvals'} ? ' is-active'">
+            <span class="dot"></span> Approvals
+        </a>
+    </nav>
+
+    <div class="nav-group-label" sec:authorize="hasRole('ADMIN')">ADMIN</div>
+    <nav class="nav" sec:authorize="hasRole('ADMIN')">
+        <a th:href="@{/audit}" class="nav-item" th:classappend="${active == 'audit'} ? ' is-active'">
+            <span class="dot"></span> Audit Log
+        </a>
+    </nav>
+
+    <form th:action="@{/logout}" method="post" class="logout-form">
+        <button type="submit" class="nav-item logout-btn">
+            <span class="dot"></span> Logout
+        </button>
+    </form>
+</aside>
+
+</body>
+</html>

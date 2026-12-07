@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/common :: head('Leave')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('leave')}"></aside>
+
+<main class="main">
+    <div class="page-head">
+        <h1 class="page-title">My Leave</h1>
+    </div>
+
+    <section class="cards">
+        <div class="card">
+            <div class="card-label">Remaining Days</div>
+            <div class="card-value" th:text="${balance != null ? balance.remainingDays : 0}">0</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Used Days</div>
+            <div class="card-value" th:text="${balance != null ? balance.usedDays : 0}">0</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Total Allowance</div>
+            <div class="card-value" th:text="${balance != null ? balance.totalDays : 0}">0</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Requests</div>
+            <div class="card-value" th:text="${requests != null ? requests.size() : 0}">0</div>
+        </div>
+    </section>
+
+    <section class="panel form-card">
+        <h2 class="section-title">Apply for leave</h2>
+        <form th:action="@{/leave/apply}" method="post" th:object="${leaveApplyForm}">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="leaveType">Type</label>
+                    <select class="select" id="leaveType" th:field="*{leaveType}">
+                        <option th:each="t : ${leaveTypes}" th:value="${t}" th:text="${t}">Type</option>
+                    </select>
+                    <span class="err" th:if="${#fields.hasErrors('leaveType')}" th:errors="*{leaveType}"></span>
+                </div>
+                <div class="field">
+                    <label for="startDate">Start date</label>
+                    <input class="input" id="startDate" type="date" th:field="*{startDate}"/>
+                    <span class="err" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></span>
+                </div>
+                <div class="field">
+                    <label for="endDate">End date</label>
+                    <input class="input" id="endDate" type="date" th:field="*{endDate}"/>
+                    <span class="err" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></span>
+                </div>
+                <div class="field full">
+                    <label for="reason">Reason</label>
+                    <input class="input" id="reason" type="text" th:field="*{reason}"/>
+                    <span class="err" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Submit request</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel mt-24">
+        <h2 class="section-title">My requests</h2>
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Days</th>
+                <th>Status</th>
+                <th>Applied</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${requests}">
+                <td th:text="${r.leaveType}">CASUAL</td>
+                <td th:text="${#temporals.format(r.startDate, 'dd MMM yyyy')}">-</td>
+                <td th:text="${#temporals.format(r.endDate, 'dd MMM yyyy')}">-</td>
+                <td th:text="${r.days}">0</td>
+                <td>
+                    <span class="pill" th:classappend="' ' + ${#strings.toLowerCase(r.status.name())}"
+                          th:text="${#strings.capitalize(#strings.toLowerCase(r.status.name()))}">Status</span>
+                </td>
+                <td th:text="${#temporals.format(r.appliedOn, 'dd MMM yyyy')}">-</td>
+            </tr>
+            <tr th:if="${requests == null or requests.isEmpty()}">
+                <td colspan="6" class="muted p-16">You have no leave requests.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

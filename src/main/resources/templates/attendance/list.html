@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/common :: head('Attendance')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('attendance')}"></aside>
+
+<main class="main">
+    <div class="page-head">
+        <h1 class="page-title">My Attendance</h1>
+    </div>
+
+    <section class="panel form-card">
+        <h2 class="section-title">Mark attendance</h2>
+        <form th:action="@{/attendance/mark}" method="post">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="date">Date</label>
+                    <input class="input" id="date" type="date" name="date"
+                           th:value="${today}" required/>
+                </div>
+                <div class="field">
+                    <label for="status">Status</label>
+                    <select class="select" id="status" name="status">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">Status</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="checkIn">Check-in</label>
+                    <input class="input" id="checkIn" type="time" name="checkIn"/>
+                </div>
+                <div class="field">
+                    <label for="checkOut">Check-out</label>
+                    <input class="input" id="checkOut" type="time" name="checkOut"/>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Save</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel mt-24">
+        <h2 class="section-title">History</h2>
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Check-in</th>
+                <th>Check-out</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${history}">
+                <td th:text="${#temporals.format(a.date, 'dd MMM yyyy')}">01 Jan 2024</td>
+                <td th:text="${a.status}">PRESENT</td>
+                <td th:text="${a.checkIn != null ? #temporals.format(a.checkIn, 'HH:mm') : '-'}">-</td>
+                <td th:text="${a.checkOut != null ? #temporals.format(a.checkOut, 'HH:mm') : '-'}">-</td>
+            </tr>
+            <tr th:if="${history == null or history.isEmpty()}">
+                <td colspan="4" class="muted p-16">No attendance records yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

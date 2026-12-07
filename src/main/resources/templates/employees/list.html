@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head th:replace="~{fragments/common :: head('Employees')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('employees')}"></aside>
+
+<main class="main">
+    <div class="page-head">
+        <h1 class="page-title">Employees</h1>
+        <div class="toolbar" sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/employees/new}" class="btn btn-primary">+ Add Employee</a>
+        </div>
+    </div>
+
+    <!-- KPI cards -->
+    <section class="cards">
+        <div class="card">
+            <div class="card-label">Total Employees</div>
+            <div class="card-value">
+                <span th:text="${stats.totalEmployees()}">0</span><span class="card-unit">ppl</span>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-label">Active Employees</div>
+            <div class="card-value">
+                <span th:text="${stats.activeEmployees()}">0</span><span class="card-unit">ppl</span>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-label">New Hires (90d)</div>
+            <div class="card-value">
+                <span th:text="${stats.newHires()}">0</span><span class="card-unit">ppl</span>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-label">Pending Leaves</div>
+            <div class="card-value">
+                <span th:text="${stats.pendingLeaves()}">0</span><span class="card-unit">req</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <!-- Filters: a plain GET form. Parameters are bound as query params and
+             passed to a parameterized JPQL query (no injection risk). -->
+        <form class="filters" th:action="@{/employees}" method="get">
+            <input class="input search" type="text" name="keyword" placeholder="Search employee..."
+                   th:value="${keyword}"/>
+            <select class="select" name="status" data-autosubmit>
+                <option value="ALL" th:selected="${statusFilter == null or statusFilter == 'ALL'}">All Status</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                        th:selected="${statusFilter == s.name()}">Status</option>
+            </select>
+            <select class="select" name="designation" data-autosubmit>
+                <option value="" th:selected="${designationFilter == null}">All Job Title</option>
+                <option th:each="d : ${designations}" th:value="${d}" th:text="${d}"
+                        th:selected="${designationFilter == d}">Title</option>
+            </select>
+            <button class="btn btn-soft" type="submit">Search</button>
+        </form>
+
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Job Title</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th sec:authorize="hasRole('ADMIN')">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${page.content}">
+                <td>
+                    <div class="person">
+                        <div class="avatar"
+                             th:text="${#strings.toUpperCase(#strings.substring(e.fullName(),0,1))}">A</div>
+                        <div>
+                            <div class="pname" th:text="${e.fullName()}">Name</div>
+                            <div class="pmail" th:text="${e.email()}">email</div>
+                        </div>
+                    </div>
+                </td>
+                <td th:text="${e.designation()}">Title</td>
+                <td th:text="${e.department()}">Department</td>
+                <td>
+                    <span class="pill"
+                          th:classappend="${e.status().name() == 'ACTIVE'} ? ' active' : ' inactive'"
+                          th:text="${#strings.capitalize(#strings.toLowerCase(e.status().name()))}">Status</span>
+                </td>
+                <td th:text="${#temporals.format(e.dateOfJoining(), 'dd MMM yyyy')}">01 Jan 2024</td>
+                <td sec:authorize="hasRole('ADMIN')">
+                    <div style="display:flex; gap:6px;">
+                        <a class="btn btn-sm" th:href="@{'/employees/' + ${e.id()} + '/edit'}">Edit</a>
+                        <form th:action="@{'/employees/' + ${e.id()} + '/delete'}" method="post"
+                              class="js-confirm" data-confirm="Delete this employee?">
+                            <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${page.content.isEmpty()}">
+                <td colspan="6" class="muted p-16">No employees match your filters.</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Pagination (server-side). -->
+        <div class="pagination" th:if="${page.totalPages > 1}">
+            <a th:if="${page.hasPrevious()}"
+               th:href="@{/employees(page=${page.number - 1}, keyword=${keyword}, status=${statusFilter}, designation=${designationFilter})}">Prev</a>
+            <th:block th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+                <span class="current" th:if="${i == page.number}" th:text="${i + 1}">1</span>
+                <a th:unless="${i == page.number}"
+                   th:href="@{/employees(page=${i}, keyword=${keyword}, status=${statusFilter}, designation=${designationFilter})}"
+                   th:text="${i + 1}">1</a>
+            </th:block>
+            <a th:if="${page.hasNext()}"
+               th:href="@{/employees(page=${page.number + 1}, keyword=${keyword}, status=${statusFilter}, designation=${designationFilter})}">Next</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

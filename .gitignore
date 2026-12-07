@@ -1,0 +1,39 @@
+# ===== Build output =====
+target/
+*.jar
+*.war
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== SECURITY: never commit real secrets or certs =====
+# Local config holds DB password + JWT secret. Only the *.example is tracked.
+src/main/resources/application-local.yml
+application-local.yml
+*.p12
+*.pfx
+*.jks
+*.keystore
+.env
+
+# ===== Downloaded toolchain / installers (never commit) =====
+*.msi
+*.exe
+*.zip
+*.tar.gz
+
+# ===== OS noise =====
+Thumbs.db
+.DS_Store
+
+# ===== OWASP dependency-check data cache =====
+dependency-check-data/

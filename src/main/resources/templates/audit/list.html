@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/common :: head('Audit log')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('audit')}"></aside>
+
+<main class="main">
+    <div class="page-head">
+        <h1 class="page-title">Security Audit Log</h1>
+    </div>
+
+    <section class="panel">
+        <h2 class="section-title">Recent events</h2>
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>When</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>Entity</th>
+                <th>Details</th>
+                <th>IP</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="log : ${logs.content}">
+                <td th:text="${#temporals.format(log.createdAt, 'dd MMM yyyy HH:mm')}">-</td>
+                <td th:text="${log.username}">user</td>
+                <td th:text="${log.action}">ACTION</td>
+                <td th:text="${log.entity != null ? log.entity + ' #' + log.entityId : '-'}">-</td>
+                <td class="muted" th:text="${log.details}">details</td>
+                <td class="muted" th:text="${log.ipAddress}">-</td>
+            </tr>
+            <tr th:if="${logs.content.isEmpty()}">
+                <td colspan="6" class="muted p-16">No audit events recorded yet.</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination" th:if="${logs.totalPages > 1}">
+            <a th:if="${logs.hasPrevious()}" th:href="@{/audit(page=${logs.number - 1})}">Prev</a>
+            <span class="current" th:text="${logs.number + 1}">1</span>
+            <a th:if="${logs.hasNext()}" th:href="@{/audit(page=${logs.number + 1})}">Next</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

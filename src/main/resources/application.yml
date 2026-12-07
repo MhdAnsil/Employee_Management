@@ -1,0 +1,79 @@
+# ============================================================================
+# WorkSphere - main application configuration (committed to git)
+#
+# SECURITY RULE: this file contains NO secrets. The database password and the
+# JWT signing secret come from `application-local.yml` (git-ignored) or from
+# environment variables. Copy application-local.yml.example -> application-local.yml
+# and fill in your values. See docs/SETUP.md.
+# ============================================================================
+spring:
+  application:
+    name: worksphere
+
+  # Activate the local profile so application-local.yml is layered on top.
+  # Override on a server with: --spring.profiles.active=prod
+  profiles:
+    active: local
+
+  datasource:
+    # Oracle XE 21c default service name is XEPDB1 (pluggable DB).
+    url: ${DB_URL:jdbc:oracle:thin:@localhost:1521/XEPDB1}
+    username: ${DB_USERNAME:worksphere}
+    password: ${DB_PASSWORD:}      # supplied by application-local.yml / env var
+    driver-class-name: oracle.jdbc.OracleDriver
+
+  jpa:
+    hibernate:
+      # Flyway owns the schema; Hibernate must NEVER modify it.
+      #   none     = trust the Flyway schema as-is (default here; always starts).
+      #   validate = also assert the schema matches the entity mappings.
+      # 'validate' is stricter/good practice, but Oracle's mapping of a few Java
+      # types (e.g. LocalTime -> DATE) can trip it, so we default to 'none' and
+      # document 'validate' as an opt-in. See docs/DATABASE.md.
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
+        format_sql: true
+    open-in-view: false            # avoid lazy-loading in the view layer
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # Oracle PL/SQL blocks contain ';' - Flyway's Oracle parser handles blocks
+    # terminated by '/' on their own line (see V2__plsql.sql).
+
+  thymeleaf:
+    cache: false                   # false in dev so template edits reload
+
+server:
+  port: 8080
+  # ---- Session cookie hardening (see SecurityConfig for the rest) ----
+  servlet:
+    session:
+      timeout: 20m                 # idle session timeout
+      cookie:
+        http-only: true            # JS cannot read the session cookie (XSS defence)
+        same-site: strict          # CSRF defence in depth
+        secure: false              # set true once TLS is enabled (docs/SECURITY.md)
+  error:
+    include-stacktrace: never      # never leak stack traces to users
+    include-message: never
+
+# ---- Application-specific security knobs (read by our own code) ----
+worksphere:
+  security:
+    # Account lockout / brute-force protection (LoginAttemptService).
+    max-failed-attempts: 5
+    lockout-minutes: 15
+    # Per-IP login rate limit (RateLimitFilter).
+    login-rate-limit-per-minute: 10
+  jwt:
+    secret: ${JWT_SECRET:}         # Base64 secret, supplied locally/by env
+    expiration-minutes: 30
+    issuer: worksphere
+
+logging:
+  level:
+    com.telious.worksphere: INFO
+    org.springframework.security: INFO

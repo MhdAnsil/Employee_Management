@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/common :: head('Employee form')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('employees')}"></aside>
+
+<main class="main">
+    <div class="page-head">
+        <h1 class="page-title" th:text="${formMode == 'edit'} ? 'Edit Employee' : 'Add Employee'">Add Employee</h1>
+    </div>
+
+    <section class="panel form-card">
+        <!-- Action differs for create vs update; th:action injects the CSRF token. -->
+        <form th:action="${formMode == 'edit'} ? @{'/employees/' + ${employeeId}} : @{/employees}"
+              method="post" th:object="${employeeForm}">
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="firstName">First name</label>
+                    <input class="input" id="firstName" type="text" th:field="*{firstName}"/>
+                    <span class="err" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></span>
+                </div>
+                <div class="field">
+                    <label for="lastName">Last name</label>
+                    <input class="input" id="lastName" type="text" th:field="*{lastName}"/>
+                    <span class="err" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></span>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input class="input" id="email" type="email" th:field="*{email}"/>
+                    <span class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+                <div class="field">
+                    <label for="phone">Phone</label>
+                    <input class="input" id="phone" type="text" th:field="*{phone}"/>
+                    <span class="err" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                </div>
+                <div class="field">
+                    <label for="designation">Job title</label>
+                    <input class="input" id="designation" type="text" th:field="*{designation}"/>
+                    <span class="err" th:if="${#fields.hasErrors('designation')}" th:errors="*{designation}"></span>
+                </div>
+                <div class="field">
+                    <label for="dateOfJoining">Date of joining</label>
+                    <input class="input" id="dateOfJoining" type="date" th:field="*{dateOfJoining}"/>
+                    <span class="err" th:if="${#fields.hasErrors('dateOfJoining')}" th:errors="*{dateOfJoining}"></span>
+                </div>
+                <div class="field">
+                    <label for="departmentId">Department</label>
+                    <select class="select" id="departmentId" th:field="*{departmentId}">
+                        <option value="">-- select --</option>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}">Dept</option>
+                    </select>
+                    <span class="err" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}"></span>
+                </div>
+                <div class="field">
+                    <label for="status">Status</label>
+                    <select class="select" id="status" th:field="*{status}">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">Status</option>
+                    </select>
+                    <span class="err" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Save</button>
+                <a class="btn" th:href="@{/employees}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

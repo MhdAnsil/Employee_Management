@@ -1,0 +1,30 @@
+# Test profile: run against in-memory H2 so tests need neither Oracle nor Flyway.
+# (The Oracle-specific Flyway migrations are skipped; Hibernate builds the schema
+#  from the entities for the duration of the test.)
+spring:
+  datasource:
+    url: jdbc:h2:mem:worksphere;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        # Quote identifiers that are reserved words on H2 (e.g. ROLE).
+        auto_quote_keyword: true
+  flyway:
+    enabled: false
+
+worksphere:
+  security:
+    max-failed-attempts: 3
+    lockout-minutes: 15
+    login-rate-limit-per-minute: 100
+  jwt:
+    # 48 bytes (base64) - comfortably above the 32-byte HS256 minimum.
+    secret: "QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
+    expiration-minutes: 30
+    issuer: worksphere

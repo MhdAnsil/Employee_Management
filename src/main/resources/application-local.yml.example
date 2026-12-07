@@ -1,0 +1,19 @@
+# ============================================================================
+# TEMPLATE for local secrets.  Copy this file to `application-local.yml`
+# (same folder) and fill in real values. `application-local.yml` is git-ignored
+# so your secrets never leave your machine.
+#
+#   cp application-local.yml.example application-local.yml
+#
+# The JWT secret must be a Base64 string of at least 32 bytes (256 bits) for
+# HS256. Generate one, e.g. on Linux/Mac:   openssl rand -base64 48
+# On Windows PowerShell:
+#   [Convert]::ToBase64String((1..48 | % {Get-Random -Max 256}))
+# ============================================================================
+spring:
+  datasource:
+    password: "CHANGE_ME_oracle_password_for_worksphere_user"
+
+worksphere:
+  jwt:
+    secret: "CHANGE_ME_base64_at_least_32_bytes_long_please_replace_this_value"

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/common :: head('Leave approvals')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('approvals')}"></aside>
+
+<main class="main">
+    <div class="page-head">
+        <h1 class="page-title">Leave Approvals</h1>
+    </div>
+
+    <section class="panel">
+        <h2 class="section-title">Pending requests</h2>
+        <table class="grid">
+            <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Days</th>
+                <th>Reason</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${pending}">
+                <td>
+                    <div class="person">
+                        <div class="avatar"
+                             th:text="${#strings.toUpperCase(#strings.substring(r.employee.fullName,0,1))}">A</div>
+                        <div class="pname" th:text="${r.employee.fullName}">Name</div>
+                    </div>
+                </td>
+                <td th:text="${r.employee.department != null ? r.employee.department.name : '-'}">Dept</td>
+                <td th:text="${r.leaveType}">CASUAL</td>
+                <td th:text="${#temporals.format(r.startDate, 'dd MMM yyyy')}">-</td>
+                <td th:text="${#temporals.format(r.endDate, 'dd MMM yyyy')}">-</td>
+                <td th:text="${r.days}">0</td>
+                <td class="muted" th:text="${r.reason}">reason</td>
+                <td>
+                    <div style="display:flex; gap:6px;">
+                        <form th:action="@{'/leave/' + ${r.id} + '/approve'}" method="post"
+                              class="js-confirm" data-confirm="Approve this leave request?">
+                            <button class="btn btn-sm btn-primary" type="submit">Approve</button>
+                        </form>
+                        <form th:action="@{'/leave/' + ${r.id} + '/reject'}" method="post"
+                              class="js-confirm" data-confirm="Reject this leave request?">
+                            <button class="btn btn-sm btn-danger" type="submit">Reject</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${pending == null or pending.isEmpty()}">
+                <td colspan="8" class="muted p-16">No pending requests.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

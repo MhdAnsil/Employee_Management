@@ -1,0 +1,75 @@
+# ============================================================================
+# WorkSphere - DEMO profile (committed; no secrets).
+#
+# Purpose: boot the COMPLETE web UI on an in-memory H2 database so the app can
+# be seen running on a machine that has no Oracle installed. Activate with:
+#
+#     mvn -Pdemo spring-boot:run -Dspring-boot.run.profiles=demo
+#
+# What changes vs the real (Oracle) configuration:
+#   - Datasource points at in-memory H2 instead of Oracle XE.
+#   - Flyway is DISABLED (its V2 migration is Oracle PL/SQL that H2 cannot run);
+#     Hibernate builds the schema from the JPA entities instead.
+#   - DemoDataInitializer seeds the same hypothetical departments/employees/users
+#     that the Oracle seed (V3) would, because the SQL seed is skipped with Flyway.
+#   - worksphere.plsql.enabled=false, so leave approval uses a pure-Java fallback
+#     in LeaveService instead of the Oracle procedure PRC_APPROVE_LEAVE + trigger.
+#
+# Everything else (security filter chains, CSRF, headers, lockout, JWT API,
+# auditing, IDOR checks, the Thymeleaf UI) is identical to the real app.
+# ============================================================================
+spring:
+  datasource:
+    url: jdbc:h2:mem:worksphere-demo;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      # Entities define the schema for the life of the demo run.
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        # Quote identifiers that are reserved words on H2 (e.g. STATUS, YEAR, USER).
+        auto_quote_keyword: true
+    open-in-view: false
+
+  flyway:
+    enabled: false                 # Oracle PL/SQL migrations cannot run on H2
+
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 20m
+      cookie:
+        http-only: true
+        same-site: strict
+        secure: false              # no TLS in the local demo
+  error:
+    include-stacktrace: never
+    include-message: never
+
+worksphere:
+  # Switch the PL/SQL calls off; LeaveService then approves leave in Java.
+  plsql:
+    enabled: false
+  security:
+    max-failed-attempts: 5
+    lockout-minutes: 15
+    login-rate-limit-per-minute: 100
+  jwt:
+    # Demo-only HS256 secret (Base64, >= 32 bytes). NOT a production secret.
+    secret: "ZGVtby1vbmx5LXNlY3JldC1rZXktYXQtbGVhc3QtMzItYnl0ZXMtbG9uZyE="
+    expiration-minutes: 30
+    issuer: worksphere
+
+logging:
+  level:
+    com.telious.worksphere: INFO
+    org.springframework.security: INFO

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/common :: head('Not found')}"></head>
+<body>
+<div class="login-wrap">
+    <div class="login-card" style="text-align:center">
+        <h1 style="margin:0 0 8px; font-size:48px; color:#2f6bff">404</h1>
+        <p class="muted" th:text="${message} ?: 'The page you requested could not be found.'">Not found</p>
+        <a class="btn btn-primary" th:href="@{/dashboard}" style="margin-top:16px">Back to dashboard</a>
+    </div>
+</div>
+</body>
+</html>

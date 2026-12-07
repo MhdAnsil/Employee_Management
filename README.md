@@ -1,6 +1,6 @@
 # WorkSphere — Secure Employee Management & Leave Approval System
 
-A Java backend portfolio project built to match the **Telious (Infopark Kochi) Java Fresher** role: it demonstrates **Core Java, Spring Boot, Spring MVC, Hibernate/JPA, Oracle PL/SQL, and Spring Security** in one realistic business application. **Security is the #1 design priority** (see [docs/SECURITY.md](docs/SECURITY.md)).
+A Java backend portfolio project built to demonstrates **Core Java, Spring Boot, Spring MVC, Hibernate/JPA, Oracle PL/SQL, and Spring Security** in one realistic business application. **Security is the #1 design priority** (see [docs/SECURITY.md](docs/SECURITY.md)).
 
 > All data in this project is **hypothetical** — invented employees, departments and credentials for a fictional company. The UI is an original build inspired by a reference dashboard design; it is not affiliated with any real product.
 
